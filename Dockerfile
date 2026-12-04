@@ -5,6 +5,6 @@ WORKDIR /app
 
 COPY target/student-management-api-1.0.0.jar app.jar
 
-EXPOSE 8081
+EXPOSE 8080
 
 CMD ["java", "-jar", "app.jar"]

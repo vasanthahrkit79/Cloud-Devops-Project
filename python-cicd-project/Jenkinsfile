@@ -1,0 +1,76 @@
+pipeline {
+    agent any
+    
+    environment{
+        IMAGE_NAME="vasanthakumara79/python-cicd-project"
+        IMAGE_TAG = "${BUILD_NUMBER}"
+    }
+    stages {
+        stage('Git checkout ') {
+            steps {
+                git branch: 'main', changelog: false, poll: false, url: 'https://github.com/vasanthahrkit79/Cloud-Devops-Project.git'
+            }
+        }
+        stage('Setup python') {
+            steps {
+                dir('python-cicd-project') {
+                 sh '''
+                    python3 -m venv venv
+                    . venv/bin/activate
+                    pip install -r requirements.txt
+                    '''
+                } 
+            }
+        }
+        stage('Execute Unit Tests') {
+            steps {
+                dir('python-cicd-project') {
+                 sh '''
+                    . venv/bin/activate
+                    python3 -m pytest -v
+                    '''
+                } 
+            }
+        }
+        stage('Build the Docker image') {
+            steps {
+                dir('python-cicd-project') {
+                 sh '''
+                    docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                    '''
+                 } 
+             }
+        }
+         stage('Login to Docker registory') {
+            steps {
+                    withCredentials([usernamePassword(credentialsId: 'Docker-login-cred', passwordVariable: 'Pwsd', usernameVariable: 'Uname')]) {
+                    sh '''
+                       echo ${Pwsd}    | docker login -u ${Uname} --password-stdin 
+                       docker push ${IMAGE_NAME}:${IMAGE_TAG}
+                     '''
+                    } 
+             } 
+         }
+         stage('Deploy the application on Docker container'){
+             steps{
+                 sh '''
+                   docker stop python-c || true
+                   docker rm -f python-c || true
+                   docker run -d --name python-c -p 5000:5000 ${IMAGE_NAME}:${IMAGE_TAG}
+                   '''
+             }
+         }
+    }
+    post{
+        success{
+            echo "Python CICD application completed successfully"
+        }
+         failure{
+             echo "Python application pipeline failed check console output"
+         }
+         always {
+             cleanWs()
+         }
+    }
+}
+    

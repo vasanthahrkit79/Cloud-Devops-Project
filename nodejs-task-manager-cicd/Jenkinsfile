@@ -1,0 +1,74 @@
+pipeline {
+    agent any
+    environment{
+        DOCKERHUB_REPO_USERNAME="vasanthakumara79"
+        IMAGE_NAME="nodejs-task-manager"
+        TAG= "${BUILD_NUMBER}"
+        DOCKER_CRED = credentials('Docker-cred')
+        }
+    stages {
+        stage('Git Checkout') {
+            steps {
+                git branch: 'main', url: 'https://github.com/vasanthahrkit79/Cloud-Devops-Project.git'
+            }
+        }
+        stage("Install nodejs dependencies"){
+            steps{
+                dir('nodejs-task-manager-cicd'){
+                sh ' npm ci '
+                }
+            }
+        }
+        stage("Execute the test cases"){
+            steps{
+                dir('nodejs-task-manager-cicd'){
+                    sh ' npm test'
+                }
+            }
+        }
+        stage("Build Docker images"){
+            steps{
+                dir('nodejs-task-manager-cicd'){
+                    sh '''
+                       docker build -t ${IMAGE_NAME} .
+                       docker tag ${IMAGE_NAME} ${DOCKERHUB_REPO_USERNAME}/${IMAGE_NAME}:${TAG}
+                    '''
+                }    
+            }
+        }
+        stage("Push the image to Docker hub"){
+            steps{
+               sh '''
+                        echo "login to docker hub"
+                        echo ${DOCKER_CRED_PSW} | docker login -u ${DOCKER_CRED_USR} --password-stdin
+                        echo "push the docker image to docker hub"
+                        docker push ${DOCKERHUB_REPO_USERNAME}/${IMAGE_NAME}:${TAG}
+                    '''
+               
+                
+            }
+        }
+        stage("Deploy the application on Docker container"){
+            steps{
+                sh '''
+                     docker stop nodejs-c || true
+                     docker rm -f nodejs-c || true
+                     docker pull ${DOCKERHUB_REPO_USERNAME}/${IMAGE_NAME}:${TAG}
+                     docker run -d --name nodejs-c -p 8000:5000 ${DOCKERHUB_REPO_USERNAME}/${IMAGE_NAME}:${TAG}
+               '''
+           }
+       }
+    }
+    post{
+        always{
+            cleanWs()
+        }
+        success{
+            echo "Nodjes application pipeline executed successfully"
+        }
+        failure{
+            echo "nodejs application peipeline failed, please check the console output"
+        }
+        
+    }  
+}

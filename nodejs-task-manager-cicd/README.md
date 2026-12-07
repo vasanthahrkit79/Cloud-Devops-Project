@@ -17,7 +17,7 @@ Recommended: Install the Node.js LTS version using NodeSource.
 **4.Initialize and Install Express:**
   npm install express 
 
-** 5.Install Jest and Supertest  packages for Execute Test cases**
+5.Install Jest and Supertest  packages for Execute Test cases
    
      npm install --save-dev jest supertest --> install the Jest and supertest packages
      npx jest --version  --> verify installation 

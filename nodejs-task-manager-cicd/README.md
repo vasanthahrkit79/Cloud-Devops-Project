@@ -73,9 +73,13 @@ Hello! Node.js is running on AWS EC2
 7. Add single quotes (`' '`) after the SSH login command to execute multiple commands on the remote EC2 instance.
 
 
-      stage('Check Deployment EC2') { 
-           steps { 
-               sshagent(credentials: ['Deployment-ID']) { 
+
+      stage('Check Deployment EC2'){
+   
+           steps  {
+   
+               sshagent(credentials: ['Deployment-ID']) {
+   
                  sh ''' 
                   IMAGE_REF="${DOCKERHUB_REPO_USERNAME}/${IMAGE_NAME}:${TAG}"
                   

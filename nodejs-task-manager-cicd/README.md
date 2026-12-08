@@ -74,7 +74,7 @@ Hello! Node.js is running on AWS EC2
 
 
 
-      stage('Check Deployment EC2'){
+      stage('Check Deployment EC2') {
    
            steps  {
    

@@ -71,8 +71,9 @@ Hello! Node.js is running on AWS EC2
 6. Prepare the following steps and add them to the Jenkinsfile.
 
 7. Add single quotes (`' '`) after the SSH login command to execute multiple commands on the remote EC2 instance.
-      
-     stage('Check Deployment EC2') { 
+
+
+      stage('Check Deployment EC2') { 
            steps { 
                sshagent(credentials: ['Deployment-ID']) { 
                  sh ''' 
@@ -102,4 +103,3 @@ Hello! Node.js is running on AWS EC2
                 }
            }
        }
-   

@@ -72,22 +72,34 @@ Hello! Node.js is running on AWS EC2
 
 7. Add single quotes (`' '`) after the SSH login command to execute multiple commands on the remote EC2 instance.
       
-      stage('Check Deployment EC2') {
-           steps {
-                 sshagent(credentials: ['Deployment-ID']) {
-                  sh '''
-                       ssh -o StrictHostKeyChecking=accept-new ubuntu@privateip of another EC2 '
-                       sudo docker pull vasanthakumara79/nodejs-task-manager:24
-                       sudo docker images
-                       sudo docker stop nodejs-c || true
-                       sudo docker rm -f nodejs-c || true
-                       sudo docker run -d \
-                      --name nodejs-c \
-                      --restart unless-stopped \
-                      -p 8000:5000 \
-                      vasanthakumara79/nodejs-task-manager:24 '
-                     '''
-                  }
-            }
-        }
+     stage('Check Deployment EC2') { 
+           steps { 
+               sshagent(credentials: ['Deployment-ID']) { 
+                 sh ''' 
+                  IMAGE_REF="${DOCKERHUB_REPO_USERNAME}/${IMAGE_NAME}:${TAG}"
+                  
+                  echo "Deploying Docker image: $IMAGE_REF"
+                  
+                  ssh -o StrictHostKeyChecking=accept-new ubuntu@13.127.150.66 "
+                  echo 'Pulling Docker image'
+                  sudo docker pull $IMAGE_REF 
+                  
+                  echo 'Pulling Docker image'
+                  sudo docker images 
+                  
+                   echo 'Removing old container'
+                  sudo docker stop nodejs-c || true 
+                  sudo docker rm -f nodejs-c || true 
+                  
+                  echo 'Starting new container'
+                  
+                  sudo docker run -d \
+                  --name nodejs-c \
+                  --restart unless-stopped \
+                  -p 8000:5000 \
+                   $IMAGE_REF "
+                  '''
+                }
+           }
+       }
    

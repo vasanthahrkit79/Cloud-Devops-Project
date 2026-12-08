@@ -56,4 +56,38 @@ http://YOUR-EC2-PUBLIC-IP:5000
 Expected output
 Hello! Node.js is running on AWS EC2
 
+**Steps to deploy application on another EC2 instance**
+
+1. Generate SSH keys on the Jenkins server.
+
+2. Add the Jenkins private key to Jenkins Credentials.
+
+3. Add the corresponding public key to the `authorized_keys` file on the other EC2 instance. Make sure to set the permissions for the `.ssh` directory and `authorized_keys` file to `700` and `600`, respectively.
+
+4. Test the connection from the Jenkins machine using the command: `ssh username@another-ec2-public-ip`.
+
+5. Install the SSH Agent plugin in Jenkins.
+
+6. Prepare the following steps and add them to the Jenkinsfile.
+
+7. Add single quotes (`' '`) after the SSH login command to execute multiple commands on the remote EC2 instance.
+      
+      stage('Check Deployment EC2') {
+           steps {
+                 sshagent(credentials: ['Deployment-ID']) {
+                  sh '''
+                       ssh -o StrictHostKeyChecking=accept-new ubuntu@privateip of another EC2 '
+                       sudo docker pull vasanthakumara79/nodejs-task-manager:24
+                       sudo docker images
+                       sudo docker stop nodejs-c || true
+                       sudo docker rm -f nodejs-c || true
+                       sudo docker run -d \
+                      --name nodejs-c \
+                      --restart unless-stopped \
+                      -p 8000:5000 \
+                      vasanthakumara79/nodejs-task-manager:24 .
+                     '''
+                  }
+            }
+        }
    

@@ -85,7 +85,7 @@ Hello! Node.js is running on AWS EC2
                       --name nodejs-c \
                       --restart unless-stopped \
                       -p 8000:5000 \
-                      vasanthakumara79/nodejs-task-manager:24 .
+                      vasanthakumara79/nodejs-task-manager:24 '
                      '''
                   }
             }

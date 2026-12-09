@@ -125,46 +125,51 @@ Hello! Node.js is running on AWS EC2
 
 7. Add use double quotes (" ") after the SSH login command to execute multiple commands on the remote EC2 instance.
 
-   stage('login to  remote kubesystem')  {
-             
-            steps  {
-                
-                 dir('nodejs-task-manager-cicd/kubernetes')  {
-                     
-                      sshagent(credentials: ['Kube-cred'])  {
-   
-                        sh '''
-                        echo " copy the files from "nodejs-task-manager-cicd/kubernetes" to remote machine"
-                        scp -o StrictHostKeyChecking=accept-new \
-                        deployment.yaml service.yaml \
-                        ubuntu@172.31.11.241:/home/ubuntu/
-                        
-                        echo "Login to remote machine"
-                        ssh -o StrictHostKeyChecking=accept-new \
-                        ubuntu@172.31.11.241
 
-                        "
-                        echo "create the deployments"
-                        sudo microk8s kubectl apply -f deployment.yaml 
-                        
-                        echo " list the deployment"
-                        sudo microk8s kubectl get deployment 
-                        
-                        echo "List the pods"
-                        sudo microk8s kubectl get pods
-                        
-                        echo "create the services"
-                        sudo microk8s kubectl apply -f service.yaml
-                        
-                        echo " list the service"
-                        sudo microk8s kubectl get svc
-                        "
-                        
-        
-                     '''
+   
+stage('Deploy Application to Remote EC2 Kubernetes')  {
+            steps  {
+                dir('nodejs-task-manager-cicd/kubernetes')  {
+
+                    sshagent(credentials: ['Kube-cred'])  {
+
+                        sh '''
+                            echo "Copy Kubernetes manifests to remote EC2"
+
+                            scp -o StrictHostKeyChecking=accept-new deployment.yaml service.yaml \
+                                ubuntu@172.31.11.241:/home/ubuntu/
+
+                            echo "Deploy application on MicroK8s"
+
+                            ssh -o StrictHostKeyChecking=accept-new ubuntu@172.31.11.241 "
+                                    set -e
+
+                                    sudo microk8s kubectl apply -f deployment.yaml
+
+                                    sudo microk8s kubectl set image deployment/nodejs-deploy '*=${DOCKER_IMAGE}'
+
+                                    sudo microk8s kubectl apply -f service.yaml
+
+                                    echo 'Checking rollout status'
+
+                                    sudo microk8s kubectl rollout status deployment/nodejs-deploy --timeout=180s
+
+                                    echo 'Checking deployments'
+
+                                    sudo microk8s kubectl get deployments
+
+                                    echo 'Checking pods'
+
+                                    sudo microk8s kubectl get pods
+
+                                    echo 'Checking services'
+
+                                    sudo microk8s kubectl get svc
+                                "
+                        '''
                     }
-                 }
-             }  
+                }
+            }
         }
 
 

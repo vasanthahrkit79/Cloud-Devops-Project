@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
        - name: nodejs-container
-         image: vasanthakumara79/nodejs-task-manager:latest
+         image: IMAGE_PLACEHOLDER
          ports:
          - containerPort: 5000
  
